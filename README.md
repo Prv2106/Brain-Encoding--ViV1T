@@ -393,3 +393,7 @@ and discussion are available in [Project Report.pdf](Project%20Report.pdf).
 - [ViV1T](https://github.com/bryanlimy/ViV1T) for the video transformer backbone.
 - The Allen Institute for Brain Science for the Brain Observatory dataset and the
   Allen SDK.
+
+## License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
