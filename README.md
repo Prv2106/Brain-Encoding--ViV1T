@@ -53,13 +53,6 @@ are excluded to avoid undefined coefficients.
 Experimental results and checkpoint comparisons across all evaluated variants are
 reported in `brain-encoding-viv1t.ipynb` and in the [project report](Project%20Report.pdf).
 
-### Training curves
-
-| MLP shifter and readout | LoRA comparison |
-| --- | --- |
-| ![MLP shifter and readout training loss](Charts/MLPShifter%26Readout/MLPShifter%26Readout-V1_training_loss.png) | ![LoRA single-trial correlation comparison](Charts/LoRA-comparison/LoRA-fused-linears-Single_trial_correlation-Comparison.png) |
-| ![MLP shifter and readout single-trial correlation](Charts/MLPShifter%26Readout/MLPShifter%26Readout-V1_single_trial_correlation.png) | ![LoRA-16 single-trial correlation](Charts/LoRA-16/Lora-16-fused-linears-V1-Single_trial_correlation.png) |
-
 ## System Architecture
 
 The pipeline separates data construction, model adaptation, training, and evaluation.
