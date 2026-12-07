@@ -43,26 +43,15 @@ session used here includes drifting gratings, `natural_movie_one`,
 - Published checkpoints and experiment tracking through Hugging Face Hub and Weights
   & Biases.
 
-### Reported results
+### Evaluation
 
-Single-trial correlation on the test split. Higher is better. The ratio is computed
-against the dataset-level baseline.
+The evaluation metric is the mean Pearson correlation across neurons between predicted
+and recorded responses on held-out trials (single-trial correlation). It is computed on
+the last 66 frames of each clip, and neurons with near-zero variance in either signal
+are excluded to avoid undefined coefficients.
 
-| Configuration | Adapted modules | Test correlation | Ratio vs baseline |
-| --- | --- | ---: | ---: |
-| Dataset-level baseline | — | 0.023535 | 1.00x |
-| Shifter and readout only | — | 0.017828 | 0.76x |
-| LoRA-8, epoch 35 | `fused_linear` | 0.042100 | 1.79x |
-| LoRA-16, V2 | `fused_linear`, `attn_out`, `ff_out.2` | 0.039630 | 1.68x |
-| LoRA-32, V1 | `fused_linear`, `attn_out`, `ff_out.2` | 0.038519 | 1.64x |
-
-The metric is the mean Pearson correlation across neurons between predicted and
-recorded responses on held-out trials. It is computed on the last 66 frames of each
-clip, and neurons with near-zero variance in either signal are excluded to avoid
-undefined coefficients.
-
-The full checkpoint comparison, including all evaluated variants, is reported in
-`brain-encoding-viv1t.ipynb` and in the [project report](Project%20Report.pdf).
+Experimental results and checkpoint comparisons across all evaluated variants are
+reported in `brain-encoding-viv1t.ipynb` and in the [project report](Project%20Report.pdf).
 
 ### Training curves
 
@@ -329,14 +318,8 @@ LoRA defaults: rank 8, alpha 16, dropout 0.1, no bias, task type
 ### Baseline evaluation
 
 Open and run `brain-encoding-baseline.ipynb` from top to bottom. The notebook loads
-the preprocessed splits, computes trial-averaged responses for all 31 clips, and
-compares them with test trials 8 and 9.
-
-Expected final output:
-
-```text
-Baseline among all data: 0.0235345645802377
-```
+the preprocessed splits, computes trial-averaged responses for all 31 clips, compares
+them with test trials 8 and 9, and prints the dataset-level baseline score.
 
 ### Dataset construction and ViV1T training
 
@@ -397,30 +380,16 @@ checkpoint_path = hf_hub_download(
 state_dict = load_file(checkpoint_path)
 ```
 
-### Reported checkpoint comparison
-
-| Rank and adaptation | Checkpoint | Test correlation |
-| --- | --- | ---: |
-| Head only | `Head-V2_MSE_ct_cosine/checkpoint-6727` | 0.017828 |
-| LoRA-8, all target modules | `LoRA-8-V1_shifter_mode2_MSE_ct/checkpoint-5425` | 0.033520 |
-| LoRA-8, `fused_linear` only | `LoRA-8-V2_shifter_mode2_MSE_ct_fused_alpha=16/checkpoint-5425` | 0.035450 |
-| LoRA-8, `fused_linear` only, epoch 35 | `LoRA-8-V2_shifter_mode2_MSE_ct_fused_alpha=16_epoch=35/checkpoint-7161` | 0.042100 |
-| LoRA-16, all target modules, V1 | `LoRA-16-V1_MSE_ct/checkpoint-6510` | 0.037442 |
-| LoRA-16, all target modules, V2 | `LoRA-16-V2_MSE_ct/checkpoint-5425` | 0.039630 |
-| LoRA-16, `fused_linear` only | `LoRA-16-V1_MSE_shifter_mode2_fused_cosine/checkpoint-6727` | 0.027406 |
-| LoRA-16, `fused_linear` only, epoch 40 | `LoRA-16-V1_MSE_shifter_mode2_fused_cosine_epoch=40/checkpoint-8029` | 0.029424 |
-| LoRA-32, all target modules, V1 | `LoRA-32-V1_MSE_ct/checkpoint-6727` | 0.038519 |
-| LoRA-32, all target modules, V2 | `LoRA-32-V2_MSE_ct/checkpoint-6727` | 0.027103 |
-| LoRA-32, `fused_linear` only, epoch 50 | `LoRA-32-V1_shifter_mode2_MSE_ct_fused_cosine_epoch=50/checkpoint-6293` | 0.033201 |
-
 ## Verification
 
 The repository does not include an automated test suite. The notebooks are the
 executable specification. To verify an environment:
 
-1. Run `brain-encoding-baseline.ipynb` and confirm the baseline value reported above.
+1. Run `brain-encoding-baseline.ipynb` and confirm that the dataset-level baseline
+   completes without errors.
 2. Run the evaluation cells in `brain-encoding-viv1t.ipynb` and confirm that the
-   published checkpoints reproduce the reported scores within numerical tolerance.
+   published checkpoints reproduce the notebook evaluation metrics within numerical
+   tolerance.
 3. Confirm that the generated plots match the reference curves in `Charts/`.
 
 Validation plots for each experiment are stored in `Charts/`; the full methodology
