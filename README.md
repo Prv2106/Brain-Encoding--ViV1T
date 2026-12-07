@@ -19,6 +19,17 @@ response alone. The ViV1T notebook builds the dataset, adapts the pretrained mod
 trains the prediction heads with optional LoRA adapters, and compares the resulting
 checkpoints against the baseline.
 
+### Data source
+
+The dataset is derived from a type A session of the Allen Brain Observatory. Each
+experiment container groups three sessions acquired from the same mouse; the type A
+session used here includes drifting gratings, `natural_movie_one`,
+`natural_movie_three`, and spontaneous activity.
+
+![Allen Brain Observatory experiment container](assets/report/allen-brain-observatory-container.png)
+
+*Figure 1. Allen Brain Observatory experiment container structure.*
+
 **Key features**
 
 - End-to-end construction of a mouse brain-encoding dataset from the Allen Brain
@@ -107,6 +118,19 @@ sequenceDiagram
     HF-->>NB: Validation and test metrics
 ```
 
+### Model architecture
+
+The pretrained ViV1T backbone tokenizes each video frame into spatial patches, models
+spatial and temporal dependencies with separate transformers, and maps the resulting
+embeddings to mouse-specific readouts. The project preserves this core and trains the
+shifter and readout heads, with optional LoRA adapters on the fused linear
+projections.
+
+![ViV1T core architecture](assets/report/viv1t-architecture.png)
+
+*Figure 2. ViV1T processing pipeline from video frames and behavioral variables to
+mouse-specific readouts.*
+
 **Design notes**
 
 - The four modalities are stored as parallel `.npy` files with numeric identifiers.
@@ -126,6 +150,8 @@ sequenceDiagram
 Brain-Encoding--ViV1T/
 ├── brain-encoding-baseline.ipynb   # Baseline dataset loader, trial-averaged correlations, final baseline
 ├── brain-encoding-viv1t.ipynb      # Dataset construction, ViV1T training, LoRA experiments, evaluation
+├── assets/
+│   └── report/                     # Figures extracted from the project report
 ├── Charts/
 │   ├── MLPShifter&Readout/         # Training loss and correlation curves for the head-only model
 │   ├── LoRA-8/                     # LoRA rank 8 training and evaluation curves
@@ -270,6 +296,17 @@ Array shapes used by the notebooks:
 | Pupil center | `(140, 2)` | `(2, 140)` |
 | Behavior | `(140, 2)` | `(2, 140)` |
 | Neural labels | `(227, 140)` | `(227, 140)` |
+
+### Neuron coordinates
+
+ROI masks are used to compute the centroid of each neuron before conversion to the
+Sensorium coordinate system. The example below shows individual ROI masks, the union
+of all ROIs, and the maximum projection for the recorded session.
+
+![Neuron ROI masks and maximum projection](assets/report/neuron-roi-masks.png)
+
+*Figure 3. Example ROI masks, combined ROI mask, and maximum projection for the
+recorded session.*
 
 ### Training defaults
 
